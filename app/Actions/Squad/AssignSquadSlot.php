@@ -51,7 +51,9 @@ class AssignSquadSlot
 
         DB::transaction(function () use ($squad, $slot, $playerId, $target, $existing): void {
             if ($target === null) {
-                $squad->assignments()->create(['player_id' => $playerId, 'slot' => $slot]);
+                $existing === null
+                    ? $squad->assignments()->create(['player_id' => $playerId, 'slot' => $slot])
+                    : $existing->update(['slot' => $slot]);
 
                 return;
             }

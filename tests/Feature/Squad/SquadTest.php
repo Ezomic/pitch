@@ -87,6 +87,24 @@ it('swaps slots when assigning a player already in the squad', function () {
         ->and($squad->assignments()->count())->toBe(10);
 });
 
+it('moves a player already in the squad into an empty slot', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('squad.edit'));
+    $squad = $user->squad()->first();
+    $squad->assignments()->where('slot', 3)->delete();
+    $playerInSlot5 = slotMap($squad)[5];
+
+    $this->actingAs($user)
+        ->patch(route('squad.assign'), ['slot' => 3, 'player_id' => $playerInSlot5])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('squad.edit'));
+
+    $after = slotMap($squad->refresh());
+
+    expect($after[3])->toBe($playerInSlot5)
+        ->and($after)->not->toHaveKey(5);
+});
+
 it('rejects an invalid slot', function () {
     $user = User::factory()->create();
     $player = Player::query()->firstOrFail();
