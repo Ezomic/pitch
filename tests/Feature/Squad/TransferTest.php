@@ -92,6 +92,27 @@ it('gives players signed before career stamping back to their career', function 
         ->and($pool->refresh()->career_id)->toBeNull();
 });
 
+it('backfills deterministically when several of the signer\'s squads field him', function (bool $currentFieldsHim) {
+    $user = User::factory()->create();
+    $first = app(EnsureSquad::class)->handle($user);
+    $second = Career::factory()->create(['user_id' => $user->id]);
+    $third = Career::factory()->create(['user_id' => $user->id]);
+
+    $signed = Player::factory()->create(['is_free_agent' => false]);
+    $signed->forceFill(['user_id' => $user->id, 'career_id' => null])->save();
+
+    $secondSquad = Squad::create(['user_id' => $user->id, 'career_id' => $second->id, 'name' => 'Second', 'budget' => 220]);
+    $secondSquad->assignments()->create(['player_id' => $signed->id, 'slot' => 1]);
+    $first->assignments()->where('slot', 1)->delete();
+    $first->assignments()->create(['player_id' => $signed->id, 'slot' => 1]);
+
+    $user->forceFill(['current_career_id' => $currentFieldsHim ? $second->id : $third->id])->save();
+
+    (require database_path('migrations/2026_11_14_120000_claim_signed_players_for_their_career.php'))->up();
+
+    expect($signed->refresh()->career_id)->toBe($currentFieldsHim ? $second->id : $first->career_id);
+})->with(['current career fields him' => [true], 'current career does not' => [false]]);
+
 it('refuses to sign beyond the bank', function () {
     $user = User::factory()->create();
     $squad = Squad::create(['user_id' => $user->id, 'name' => 'Test', 'budget' => 220, 'bank' => 0]);
