@@ -78,4 +78,16 @@ class Season extends Model
     {
         return $this->hasMany(Friendly::class)->orderBy('slot');
     }
+
+    /** The manager's own senior fixture that has fallen due and not been played. */
+    public function dueUserFixture(): ?Fixture
+    {
+        return $this->fixtures()
+            ->where('youth', false)
+            ->where('played', false)
+            ->where(fn ($query) => $query->whereNull('home_team_id')->orWhereNull('away_team_id'))
+            ->whereDate('scheduled_on', '<=', $this->current_date)
+            ->orderBy('matchday')
+            ->first();
+    }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Player;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,7 +49,7 @@ class TrainingController extends Controller
 
     public function focus(Request $request, Player $player): RedirectResponse
     {
-        abort_unless($player->user_id === $this->user($request)->id && ! $player->is_youth, 404);
+        $this->authorize('train', $player);
 
         $data = $request->validate([
             'focus' => ['nullable', Rule::in(Player::ATTRIBUTES)],
@@ -59,16 +58,5 @@ class TrainingController extends Controller
         $player->update(['training_focus' => $data['focus'] ?? null]);
 
         return to_route('training.index');
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

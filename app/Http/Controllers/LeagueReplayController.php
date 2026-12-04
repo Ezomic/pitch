@@ -8,20 +8,15 @@ use App\Actions\League\BuildFixtureReplay;
 use App\Models\Career;
 use App\Models\Fixture;
 use App\Models\LeagueRound;
-use App\Models\User;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LeagueReplayController extends Controller
 {
     /** Any member can watch, once the matchday is over and the runner left a log. */
-    public function show(Request $request, Career $career, Fixture $fixture, BuildFixtureReplay $replay): Response
+    public function show(Career $career, Fixture $fixture, BuildFixtureReplay $replay): Response
     {
-        abort_unless($career->isLeague(), 404);
-
-        $user = $request->user();
-        abort_unless($user instanceof User && $career->seatFor($user) !== null, 403);
+        $this->authorize('participate', $career);
 
         abort_unless($fixture->season->career_id === $career->id, 404);
         abort_unless($fixture->hasStoredReplay(), 404);

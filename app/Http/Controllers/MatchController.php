@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\Squad\EnsureSquad;
 use App\Actions\Squad\SimulateMatch;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,16 +21,5 @@ class MatchController extends Controller
             'seed' => $seed,
             'report' => $simulateMatch->handle($squad, $seed, positional: true)->toArray(),
         ]);
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

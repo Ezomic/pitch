@@ -16,7 +16,7 @@ class SetMentalityRequest extends FormRequest
     {
         $match = $this->route('match');
 
-        return $match instanceof LiveMatch && $match->user_id === $this->user()?->id;
+        return $match instanceof LiveMatch && $this->user()?->can('play', $match) === true;
     }
 
     /**
