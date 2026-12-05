@@ -10,7 +10,6 @@ use App\Actions\Squad\SellPlayer;
 use App\Actions\Squad\SignPlayer;
 use App\Models\Player;
 use App\Models\Squad;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -77,16 +76,5 @@ class TransferController extends Controller
             'contractYears' => $player->contract_years,
             'affordable' => $squad->bank >= $player->value(),
         ];
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

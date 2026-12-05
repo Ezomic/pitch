@@ -8,7 +8,6 @@ use App\Actions\Season\EnsureSeason;
 use App\Models\CupTie;
 use App\Models\Season;
 use App\Models\Team;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -120,16 +119,5 @@ class CupController extends Controller
         $team = $teams->get((int) $entrant);
 
         return $team instanceof Team ? $team->name : 'Unknown';
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

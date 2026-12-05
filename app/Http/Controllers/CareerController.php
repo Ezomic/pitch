@@ -40,17 +40,16 @@ class CareerController extends Controller
 
     public function switch(Request $request, Career $career, SwitchCareer $switch): RedirectResponse
     {
-        $user = $this->user($request);
-        abort_unless($career->user_id === $user->id, 403);
+        $this->authorize('manage', $career);
 
-        $switch->handle($user, $career);
+        $switch->handle($this->user($request), $career);
 
         return to_route('dashboard');
     }
 
     public function rename(StoreCareerRequest $request, Career $career): RedirectResponse
     {
-        abort_unless($career->user_id === $this->user($request)->id, 403);
+        $this->authorize('manage', $career);
 
         $career->forceFill(['name' => $request->careerName()])->save();
 
@@ -59,10 +58,9 @@ class CareerController extends Controller
 
     public function destroy(Request $request, Career $career, DeleteCareer $delete): RedirectResponse
     {
-        $user = $this->user($request);
-        abort_unless($career->user_id === $user->id, 403);
+        $this->authorize('manage', $career);
 
-        if (! $delete->handle($user, $career)) {
+        if (! $delete->handle($this->user($request), $career)) {
             return to_route('careers.index')->withErrors([
                 'career' => 'You cannot delete your only save.',
             ]);
@@ -102,16 +100,5 @@ class CareerController extends Controller
         })->all();
 
         return array_values($rows);
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Actions\News\ResolveOffer;
 use App\Actions\Squad\EnsureSquad;
 use App\Models\News;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -56,16 +55,5 @@ class NewsController extends Controller
         $resolveOffer->handle($news, $ensureSquad->handle($this->user($request)), accept: false);
 
         return to_route('news.index');
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

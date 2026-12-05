@@ -12,7 +12,6 @@ use App\Actions\Youth\RecallLoan;
 use App\Models\Fixture;
 use App\Models\Player;
 use App\Models\Team;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -70,27 +69,27 @@ class YouthController extends Controller
         ]);
     }
 
-    public function promote(Request $request, Player $player, PromoteYouth $promoteYouth): RedirectResponse
+    public function promote(Player $player, PromoteYouth $promoteYouth): RedirectResponse
     {
-        abort_unless($player->user_id === $this->user($request)->id && ! $player->on_loan, 404);
+        $this->authorize('promote', $player);
 
         $promoteYouth->handle($player);
 
         return to_route('youth.index');
     }
 
-    public function loan(Request $request, Player $player, LoanOut $loanOut): RedirectResponse
+    public function loan(Player $player, LoanOut $loanOut): RedirectResponse
     {
-        abort_unless($player->user_id === $this->user($request)->id && $player->is_youth, 404);
+        $this->authorize('loanOut', $player);
 
         $loanOut->handle($player);
 
         return to_route('youth.index');
     }
 
-    public function recall(Request $request, Player $player, RecallLoan $recallLoan): RedirectResponse
+    public function recall(Player $player, RecallLoan $recallLoan): RedirectResponse
     {
-        abort_unless($player->user_id === $this->user($request)->id, 404);
+        $this->authorize('recall', $player);
 
         $recallLoan->handle($player);
 
@@ -99,7 +98,7 @@ class YouthController extends Controller
 
     public function focus(Request $request, Player $player): RedirectResponse
     {
-        abort_unless($player->user_id === $this->user($request)->id && $player->is_youth, 404);
+        $this->authorize('coachYouth', $player);
 
         $data = $request->validate([
             'focus' => ['nullable', Rule::in(Player::ATTRIBUTES)],
@@ -108,16 +107,5 @@ class YouthController extends Controller
         $player->update(['training_focus' => $data['focus'] ?? null]);
 
         return to_route('youth.index');
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }

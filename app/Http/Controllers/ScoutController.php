@@ -13,7 +13,6 @@ use App\Actions\Squad\EnsureSquad;
 use App\Enums\ScoutStatus;
 use App\Models\Player;
 use App\Models\Scout;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +43,7 @@ class ScoutController extends Controller
 
     public function hire(Request $request, Scout $scout, HireScout $hireScout, EnsureSquad $ensureSquad): RedirectResponse
     {
-        $this->authorizeScout($request, $scout);
+        $this->authorize('manage', $scout);
 
         $hireScout->handle($scout, $ensureSquad->handle($this->user($request)));
 
@@ -53,7 +52,7 @@ class ScoutController extends Controller
 
     public function assign(Request $request, Scout $scout, AssignScout $assignScout, EnsureSeason $ensureSeason): RedirectResponse
     {
-        $this->authorizeScout($request, $scout);
+        $this->authorize('manage', $scout);
 
         $season = $ensureSeason->handle($this->user($request));
         $assignScout->handle($scout, CarbonImmutable::parse($season->current_date));
@@ -61,9 +60,9 @@ class ScoutController extends Controller
         return to_route('scouts.index');
     }
 
-    public function recall(Request $request, Scout $scout, RecallScout $recallScout): RedirectResponse
+    public function recall(Scout $scout, RecallScout $recallScout): RedirectResponse
     {
-        $this->authorizeScout($request, $scout);
+        $this->authorize('manage', $scout);
 
         $recallScout->handle($scout);
 
@@ -84,21 +83,5 @@ class ScoutController extends Controller
             'statusLabel' => $scout->status->label(),
             'nextDelivery' => $scout->next_delivery_on?->toDateString(),
         ];
-    }
-
-    private function authorizeScout(Request $request, Scout $scout): void
-    {
-        abort_unless($scout->user_id === $this->user($request)->id, 404);
-    }
-
-    private function user(Request $request): User
-    {
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            abort(403);
-        }
-
-        return $user;
     }
 }
