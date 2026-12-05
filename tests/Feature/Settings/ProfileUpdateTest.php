@@ -30,10 +30,11 @@ it('updates the name but never the email address', function () {
         ->and($user->email)->toBe('owner@example.com');
 });
 
-it('deletes the account without a password', function () {
+it('deletes the account after a recent code confirmation', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
         ->delete(route('profile.destroy'))
         ->assertRedirect(route('home'));
 
