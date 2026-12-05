@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Auth;
 use App\Actions\Auth\SendLoginCode;
 use App\Actions\Auth\VerifyLoginCode;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -33,11 +32,5 @@ class ConfirmLoginCodeController extends Controller
         $request->session()->passwordConfirmed();
 
         return redirect()->intended(route('security.edit', absolute: false));
-    }
-
-    private function user(Request $request): User
-    {
-        /** @var User */
-        return $request->user();
     }
 }
