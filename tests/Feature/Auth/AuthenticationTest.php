@@ -155,6 +155,62 @@ it('logs the user out', function () {
     $this->assertGuest();
 });
 
+it('burns the login code after five wrong guesses', function () {
+    $user = User::factory()->create();
+    $code = sendAndCaptureCode($user);
+    $wrong = $code === '000000' ? '111111' : '000000';
+
+    foreach (range(1, 5) as $attempt) {
+        RateLimiter::clear(md5('login'.implode('|', [$user->email, '127.0.0.1'])));
+
+        $this->post(route('login.code.verify'), ['email' => $user->email, 'code' => $wrong])
+            ->assertSessionHasErrors('code');
+    }
+
+    expect($user->refresh()->login_code_hash)->toBeNull();
+    RateLimiter::clear(md5('login'.implode('|', [$user->email, '127.0.0.1'])));
+
+    $this->post(route('login.code.verify'), ['email' => $user->email, 'code' => $code])
+        ->assertSessionHasErrors('code');
+
+    $this->assertGuest();
+});
+
+it('still accepts the right code after fewer than five wrong guesses', function () {
+    $user = User::factory()->create();
+    $code = sendAndCaptureCode($user);
+    $wrong = $code === '000000' ? '111111' : '000000';
+
+    foreach (range(1, 3) as $attempt) {
+        $this->post(route('login.code.verify'), ['email' => $user->email, 'code' => $wrong]);
+    }
+
+    $this->post(route('login.code.verify'), ['email' => $user->email, 'code' => $code])
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('starts a fresh attempt count for a newly sent code', function () {
+    $user = User::factory()->create();
+    sendAndCaptureCode($user);
+    $user->forceFill(['login_code_attempts' => 4])->save();
+
+    sendAndCaptureCode($user);
+
+    expect($user->refresh()->login_code_attempts)->toBe(0);
+});
+
+it('rate limits login attempts per email regardless of the IP', function () {
+    $user = User::factory()->create();
+
+    RateLimiter::increment(md5('login'.'email:'.$user->email), amount: 20);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->post(route('login.code.verify'), ['email' => $user->email, 'code' => '123456'])
+        ->assertTooManyRequests();
+});
+
 it('rate limits login code requests', function () {
     $user = User::factory()->create();
 
