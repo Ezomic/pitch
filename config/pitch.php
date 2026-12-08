@@ -24,8 +24,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | The headless Nutmeg binary that resolves league matchdays for careers set
-    | to the nutmeg engine. It reads one JSON match on stdin and writes one JSON
-    | result on stdout. Leave the binary empty until a build exists on the box.
+    | to the nutmeg engine. It reads one JSON match file, passed by path, and
+    | writes one JSON result on stdout (Nutmeg's docs/runner-contract.md). Leave
+    | the binary empty until a build exists on the box.
     |
     */
 

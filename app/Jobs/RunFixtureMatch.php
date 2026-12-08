@@ -48,10 +48,15 @@ class RunFixtureMatch implements ShouldQueue
             return;
         }
 
+        $home = $this->team($fixture->home_team_id);
+        $away = $this->team($fixture->away_team_id);
+
         $result = $runner->run(new RunnerInput(
-            $this->setup($round, $fixture->home_team_id),
-            $this->setup($round, $fixture->away_team_id),
+            $this->setup($round, $home),
+            $this->setup($round, $away),
             $fixture->seed,
+            $home->name,
+            $away->name,
         ));
 
         $fixture->forceFill([
@@ -75,7 +80,7 @@ class RunFixtureMatch implements ShouldQueue
         LeagueRound::query()->find($this->roundId)?->markFailed();
     }
 
-    private function setup(LeagueRound $round, ?int $teamId): TeamSetup
+    private function team(?int $teamId): Team
     {
         $team = Team::query()->find($teamId);
 
@@ -83,6 +88,11 @@ class RunFixtureMatch implements ShouldQueue
             throw new MatchRunnerException("Missing team {$teamId} in fixture {$this->fixtureId}.");
         }
 
+        return $team;
+    }
+
+    private function setup(LeagueRound $round, Team $team): TeamSetup
+    {
         $order = $round->orders()
             ->whereHas('membership', fn ($query) => $query->where('team_id', $team->id))
             ->first();
