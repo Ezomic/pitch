@@ -1,14 +1,75 @@
 {
-    "version": "nutmeg-0.4.2",
-    "home_goals": 2,
-    "away_goals": 1,
-    "stats": {
-        "possession": [54, 46],
-        "shots": [11, 7]
+  "engineVersion": "0.1.0",
+  "events": [
+    {
+      "minute": 12,
+      "outcome": "goal",
+      "playerId": 10,
+      "team": "home",
+      "type": "goal",
+      "x": 0.9,
+      "y": 0.5
     },
-    "events": [
-        {"t": 12.5, "type": "goal", "side": "home", "player": 9},
-        {"t": 47.0, "type": "goal", "side": "away", "player": 10},
-        {"t": 83.25, "type": "goal", "side": "home", "player": 8}
-    ]
+    {
+      "minute": 47,
+      "outcome": "goal",
+      "playerId": 21,
+      "team": "away",
+      "type": "goal",
+      "x": 0.1,
+      "y": 0.4
+    },
+    {
+      "minute": 83,
+      "otherPlayerId": 10,
+      "outcome": "goal",
+      "playerId": 9,
+      "team": "home",
+      "type": "goal",
+      "x": 0.92,
+      "y": 0.55
+    }
+  ],
+  "players": [],
+  "schemaVersion": 1,
+  "score": {
+    "away": 1,
+    "home": 2
+  },
+  "seed": 4242,
+  "stub": true,
+  "teams": {
+    "away": {
+      "corners": 3,
+      "crosses": 6,
+      "fouls": 12,
+      "goals": 1,
+      "offsides": 2,
+      "onTarget": 3,
+      "passes": 380,
+      "passesCompleted": 290,
+      "possession": 45.5,
+      "redCards": 0,
+      "saves": 3,
+      "shots": 7,
+      "tackles": 16,
+      "yellowCards": 2
+    },
+    "home": {
+      "corners": 6,
+      "crosses": 9,
+      "fouls": 10,
+      "goals": 2,
+      "offsides": 1,
+      "onTarget": 5,
+      "passes": 455,
+      "passesCompleted": 371,
+      "possession": 54.5,
+      "redCards": 0,
+      "saves": 2,
+      "shots": 11,
+      "tackles": 14,
+      "yellowCards": 1
+    }
+  }
 }

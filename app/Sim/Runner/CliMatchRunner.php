@@ -20,9 +20,17 @@ final readonly class CliMatchRunner implements MatchRunner
             throw new MatchRunnerException('No match runner binary is configured.');
         }
 
-        $process = Process::timeout($this->timeout)
-            ->input(json_encode($input->toArray(), JSON_THROW_ON_ERROR))
-            ->run([$this->binary]);
+        $file = tempnam(sys_get_temp_dir(), 'nutmeg-match-');
+
+        if ($file === false || file_put_contents($file, json_encode($input->toArray(), JSON_THROW_ON_ERROR)) === false) {
+            throw new MatchRunnerException('Could not write the match file for the runner.');
+        }
+
+        try {
+            $process = Process::timeout($this->timeout)->run([$this->binary, $file]);
+        } finally {
+            @unlink($file);
+        }
 
         if ($process->failed()) {
             throw new MatchRunnerException('The match runner exited with code '.$process->exitCode().': '.trim($process->errorOutput()));

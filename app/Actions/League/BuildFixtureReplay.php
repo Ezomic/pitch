@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\League;
 
 use App\Models\Fixture;
+use Illuminate\Support\Str;
 
 class BuildFixtureReplay
 {
@@ -30,8 +31,8 @@ class BuildFixtureReplay
         $away = $fixture->awayTeam?->name;
 
         $goals = collect($fixture->runner_events ?? [])
-            ->filter(fn (array $event): bool => ($event['type'] ?? null) === 'goal' && in_array($event['side'] ?? null, ['home', 'away'], true))
-            ->sortBy(fn (array $event): float => (float) ($event['t'] ?? 0))
+            ->filter(fn (array $event): bool => ($event['type'] ?? null) === 'goal' && in_array($event['team'] ?? null, ['home', 'away'], true))
+            ->sortBy(fn (array $event): int => (int) ($event['minute'] ?? 0))
             ->values();
 
         return [
@@ -39,13 +40,13 @@ class BuildFixtureReplay
             'away' => $away,
             'matchday' => $fixture->matchday,
             'version' => $fixture->runner_version,
-            'homeGoals' => $goals->where('side', 'home')->count(),
-            'awayGoals' => $goals->where('side', 'away')->count(),
+            'homeGoals' => $goals->where('team', 'home')->count(),
+            'awayGoals' => $goals->where('team', 'away')->count(),
             'stats' => $this->stats($fixture->runner_result['stats'] ?? []),
             'moments' => array_values($goals->map(fn (array $event): array => [
-                'minute' => (int) floor((float) ($event['t'] ?? 0)),
+                'minute' => (int) ($event['minute'] ?? 0),
                 'kind' => 'goal',
-                'text' => 'Goal for '.($event['side'] === 'home' ? $home : $away),
+                'text' => 'Goal for '.($event['team'] === 'home' ? $home : $away),
             ])->all()),
         ];
     }
@@ -60,7 +61,7 @@ class BuildFixtureReplay
         foreach ($stats as $name => $pair) {
             if (is_array($pair) && count($pair) === 2 && is_numeric($pair[0] ?? null) && is_numeric($pair[1] ?? null)) {
                 $rows[] = [
-                    'label' => ucfirst(str_replace('_', ' ', (string) $name)),
+                    'label' => Str::headline((string) $name),
                     'home' => $pair[0] + 0,
                     'away' => $pair[1] + 0,
                 ];
