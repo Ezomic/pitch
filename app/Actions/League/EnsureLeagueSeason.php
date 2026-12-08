@@ -26,7 +26,14 @@ class EnsureLeagueSeason
 
     public function handle(Career $career): Season
     {
-        $existing = $career->seasons()->whereNull('completed_at')->orderBy('id')->first();
+        // A solo season stands for the manager with a null team, which a league
+        // round cannot play; one left behind in this career must never be adopted.
+        $existing = $career->seasons()
+            ->whereNull('completed_at')
+            ->whereDoesntHave('fixtures', fn ($fixtures) => $fixtures
+                ->where(fn ($teams) => $teams->whereNull('home_team_id')->orWhereNull('away_team_id')))
+            ->orderBy('id')
+            ->first();
 
         if ($existing instanceof Season) {
             return $existing;

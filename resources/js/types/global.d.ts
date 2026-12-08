@@ -22,6 +22,7 @@ declare module '@inertiajs/core' {
             portalApps: PortalApp[];
             portalCategories: PortalCategory[];
             sidebarOpen: boolean;
+            inLeague: boolean;
             [key: string]: unknown;
         };
     }
