@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowRightLeft,
     Clapperboard,
@@ -16,6 +16,7 @@ import {
     Telescope,
     Trophy,
 } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -47,7 +48,9 @@ import { index as transfersIndex } from '@/routes/transfers';
 import { index as youthIndex } from '@/routes/youth';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const page = usePage();
+
+const careerNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
@@ -58,6 +61,9 @@ const mainNavItems: NavItem[] = [
         href: careersIndex(),
         icon: Library,
     },
+];
+
+const soloNavItems: NavItem[] = [
     {
         title: 'Squad',
         href: squadEdit(),
@@ -110,7 +116,7 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const footerNavItems: NavItem[] = [
+const soloFooterNavItems: NavItem[] = [
     {
         title: 'Squad comparison',
         href: squadCompare(),
@@ -122,6 +128,14 @@ const footerNavItems: NavItem[] = [
         icon: FlaskConical,
     },
 ];
+
+const mainNavItems = computed(() =>
+    page.props.inLeague ? careerNavItems : [...careerNavItems, ...soloNavItems],
+);
+
+const footerNavItems = computed(() =>
+    page.props.inLeague ? [] : soloFooterNavItems,
+);
 </script>
 
 <template>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Career;
 use App\Services\Portal\IdPortalClient;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -42,6 +43,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'inLeague' => fn () => $request->user() !== null && Career::query()
+                ->whereKey($request->user()->current_career_id)
+                ->where('user_id', $request->user()->id)
+                ->where('type', Career::LEAGUE)
+                ->exists(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'portalApps' => fn () => $request->user() === null
                 ? []
