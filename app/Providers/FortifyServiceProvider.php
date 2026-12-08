@@ -52,6 +52,12 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
+
+        // There are no passwords, so "confirm password" means proving access to the inbox again.
+        Fortify::confirmPasswordView(fn (Request $request) => Inertia::render('auth/ConfirmLoginCode', [
+            'email' => $request->user()?->email,
+            'codeSent' => (bool) $request->session()->get('code_sent'),
+        ]));
     }
 
     /**
@@ -67,6 +73,10 @@ class FortifyServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
+        });
+
+        RateLimiter::for('confirm-code', function (Request $request) {
+            return Limit::perMinute(5)->by('confirm-code|'.$request->user()?->getAuthIdentifier());
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
