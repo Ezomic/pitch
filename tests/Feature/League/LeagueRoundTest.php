@@ -450,13 +450,13 @@ it('plays every fixture from the runner result and then resolves the round', fun
             ->and($fixture->runner_result['away_goals'])->toBe($fixture->away_goals)
             ->and($fixture->runner_result['stats']['shots'])->toBe([11, 7])
             ->and($fixture->runner_events)->toHaveCount(3)
-            ->and($fixture->runner_version)->toBe('nutmeg-0.4.2');
+            ->and($fixture->runner_version)->toBe('0.1.0');
     }
 
     expect($round->season->fresh()->current_date->toDateString())->toBe($fixtures->first()->scheduled_on->toDateString());
 });
 
-it('sends the manager\'s mentality and the home flag to the runner', function () {
+it('sends the manager\'s mentality and which side is at home to the runner', function () {
     $runner = new FakeMatchRunner;
     [, , $round] = nutmegLeague($runner, 'attacking');
 
@@ -464,10 +464,12 @@ it('sends the manager\'s mentality and the home flag to the runner', function ()
 
     $sides = collect($runner->inputs)->flatMap(fn ($i): array => [$i->home, $i->away]);
     $first = $round->season->fixtures()->where('matchday', 1)->where('youth', false)->orderBy('id')->first();
+    $payload = $runner->inputs[0]->toArray();
 
     expect($sides->contains(fn ($s): bool => $s->mentality->value === 'attacking'))->toBeTrue()
-        ->and($runner->inputs[0]->toArray()['home']['home'])->toBeTrue()
-        ->and($runner->inputs[0]->toArray()['away']['home'])->toBeFalse()
+        ->and($payload['home']['name'])->toBe($first->homeTeam->name)
+        ->and($payload['away']['name'])->toBe($first->awayTeam->name)
+        ->and($payload['context']['homeAdvantage'])->toBe(1.06)
         ->and($runner->inputs[0]->seed)->toBe($first->seed);
 });
 

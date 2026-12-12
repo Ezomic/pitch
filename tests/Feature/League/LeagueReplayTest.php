@@ -63,11 +63,12 @@ it('shows a replay whose scoreline equals the score stored on the fixture', func
             ->where('replay.awayGoals', $fixture->away_goals)
             ->where('replay.home', $fixture->homeTeam->name)
             ->where('replay.away', $fixture->awayTeam->name)
-            ->where('replay.version', 'nutmeg-0.4.2')
+            ->where('replay.version', '0.1.0')
             ->has('replay.moments', 3)
             ->where('replay.moments.0', ['minute' => 12, 'kind' => 'goal', 'text' => 'Goal for '.$fixture->homeTeam->name])
             ->where('replay.moments.1.text', 'Goal for '.$fixture->awayTeam->name)
-            ->where('replay.stats.0', ['label' => 'Possession', 'home' => 54, 'away' => 46]));
+            ->where('replay.stats.5', ['label' => 'On Target', 'home' => 5, 'away' => 3])
+            ->where('replay.stats.8', ['label' => 'Possession', 'home' => 54.5, 'away' => 45.5]));
 });
 
 it('replays a goalless draw', function () {
