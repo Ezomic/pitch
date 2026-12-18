@@ -9,10 +9,11 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
-it('displays the security page without password confirmation', function () {
+it('displays the security page after a recent code confirmation', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -28,10 +29,10 @@ it('has no password update route', function () {
     expect(Route::has('user-password.update'))->toBeFalse();
 });
 
-it('enables two-factor authentication without a password', function () {
+it('enables two-factor authentication after a recent code confirmation', function () {
     $user = User::factory()->create();
 
-    $this->actingAs($user)->post(route('two-factor.enable'));
+    $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()])->post(route('two-factor.enable'));
 
     expect($user->refresh()->two_factor_secret)->not->toBeNull();
 });
@@ -42,7 +43,7 @@ it('disables two-factor authentication', function () {
         'two_factor_confirmed_at' => now(),
     ]);
 
-    $this->actingAs($user)->delete(route('two-factor.disable'));
+    $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()])->delete(route('two-factor.disable'));
 
     expect($user->refresh()->two_factor_secret)->toBeNull();
 });
