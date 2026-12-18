@@ -64,9 +64,13 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip());
+            $email = Str::transliterate(Str::lower((string) $request->input('email')));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // The per-email limit ignores the IP so guesses spread over many addresses still hit one budget.
+            return [
+                Limit::perMinute(5)->by($email.'|'.$request->ip()),
+                Limit::perHour(20)->by('email:'.$email),
+            ];
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
